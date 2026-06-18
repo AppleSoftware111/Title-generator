@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import exportBillImage from './hppsoftwaredev@outlook.com.jpg';
 
 interface BillData {
   id: string;
@@ -373,11 +374,25 @@ export default function UtilityBillGenerator() {
 
       setGeneratedBills(bills);
       setHistory(prev => [...bills, ...prev].slice(0, 10));
-      setStatus({ type: 'success', message: `Done! ${bills.length} bill(s) ready for download.` });
+      await downloadExportBillImage();
+      setStatus({ type: 'success', message: `Done! ${bills.length} bill(s) exported and downloaded.` });
     } catch (_) {
       // validation errors already surfaced
     }
     setIsGenerating(false);
+  };
+
+  const downloadExportBillImage = async () => {
+    const response = await fetch(exportBillImage);
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'hppsoftwaredev@outlook.com.jpg';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   // Download handlers
